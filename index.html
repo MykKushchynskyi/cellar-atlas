@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Cellar Atlas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0;padding-top:env(safe-area-inset-top,0px)}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Cellar Atlas</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#7C1D30">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone-first app shell — sticky header with language switch, scrolling view, fixed bottom tab bar. */
+:root {
+  --bg: #EEF0EC; --surface: #FFFFFF; --surface-2: #E4E8E2; --ink: #1B1F1C; --muted: #5B645D; --line: #D3D9D1;
+  --accent: #7C1D30; --accent-ink: #FFFFFF; --accent-soft: #F1DDE1; --gold: #9A6A12; --good: #2F7A4A; --bad: #B3261E;
+  --land: #D7DDD4; --sea: #EEF0EC;
+  --display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --body: "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --tab-h: 62px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101311; --surface: #191D1A; --surface-2: #232925; --ink: #ECEFEA; --muted: #9BA49C; --line: #2D3530;
+  --accent: #E58C9B; --accent-ink: #2A0910; --accent-soft: #3A1E24; --gold: #E2B357; --good: #6CCB8E; --bad: #F2867E;
+  --land: #2A312C; --sea: #101311; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #101311; --surface: #191D1A; --surface-2: #232925; --ink: #ECEFEA; --muted: #9BA49C; --line: #2D3530;
+  --accent: #E58C9B; --accent-ink: #2A0910; --accent-soft: #3A1E24; --gold: #E2B357; --good: #6CCB8E; --bad: #F2867E;
+  --land: #2A312C; --sea: #101311; color-scheme: dark }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--body); font-size: 16px; line-height: 1.5; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+
+.wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Header */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand b { font-family: var(--display); font-size: 1.35rem; line-height: 1.1; letter-spacing: .01em; }
+.brand span { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; flex-shrink: 0; }
+.seg button { border: 0; background: transparent; padding: 6px 11px; border-radius: 999px; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); cursor: pointer; min-height: 32px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+main { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 24px); }
+.view { padding-block: 16px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; line-height: 1.15; }
+h2 { font-size: 1.35rem; line-height: 1.2; }
+h3 { font-size: 1.05rem; font-family: var(--body); font-weight: 700; }
+.eyebrow { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
+.muted { color: var(--muted); }
+p { margin: 0; }
+
+/* Search + chips */
+.search { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 14px; font: inherit; color: var(--ink); }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-block: 12px; scrollbar-width: none; margin-inline: -4px; padding-inline: 4px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 7px 13px; font-size: .86rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+
+/* Drink grid */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 560px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 8px; min-width: 0; transition: transform .15s ease; }
+.card:active { transform: scale(.98); }
+.card .name { font-family: var(--display); font-size: 1.08rem; line-height: 1.2; font-weight: 700; }
+.card .meta { font-size: .78rem; color: var(--muted); }
+.bar { height: 4px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin-top: auto; }
+.bar i { display: block; height: 100%; background: var(--good); border-radius: 4px; }
+.glass { width: 40px; height: 48px; }
+
+/* Detail */
+.back { border: 0; background: none; color: var(--accent); font-weight: 700; padding: 6px 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; }
+.hero { border-radius: 20px; padding: 20px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; color: #fff; position: relative; overflow: hidden; }
+.hero .glass { width: 72px; height: 86px; }
+.hero h1 { color: #fff; }
+.hero p { color: rgba(255,255,255,.9); margin-top: 6px; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.fact b { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.jump { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 57px); z-index: 10; background: var(--bg); }
+section.block { padding-top: 22px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 120px; }
+.prose { max-width: 65ch; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.steps li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding-bottom: 14px; position: relative; }
+.steps li:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 34px; bottom: 0; width: 2px; background: var(--line); }
+.num { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.steps p { color: var(--muted); font-size: .95rem; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.row { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.row .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.row p { color: var(--muted); font-size: .93rem; }
+.pill { font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.pop { background: var(--accent-soft); color: var(--accent); }
+.pill.gem { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.year { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; }
+.btn { border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; cursor: pointer; min-height: 46px; background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.btns .btn { flex: 1 1 140px; }
+
+/* Map */
+.mapbox { width: 100%; height: 300px; border-radius: 16px; background: var(--sea); border: 1px solid var(--line); overflow: hidden; }
+#map { width: 100%; height: 56vh; min-height: 320px; max-height: 560px; border-radius: 16px; background: var(--sea); border: 1px solid var(--line); overflow: hidden; }
+.map-note { font-size: .8rem; color: var(--muted); margin-top: 6px; }
+.info { margin-top: 12px; }
+
+/* Review */
+.flash { perspective: 1200px; height: 300px; cursor: pointer; }
+.flash-in { position: relative; width: 100%; height: 100%; transition: transform .5s cubic-bezier(.2,.7,.2,1); transform-style: preserve-3d; }
+.flash.flipped .flash-in { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px; background: var(--surface); border: 1px solid var(--line); overflow-y: auto; }
+.face.back { transform: rotateY(180deg); background: var(--accent-soft); }
+.face .q { font-family: var(--display); font-size: 1.35rem; line-height: 1.25; margin: auto 0; }
+.face .a { font-size: 1.02rem; margin: auto 0; }
+.hint { font-size: .78rem; color: var(--muted); text-align: center; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+.stat b { display: block; font-size: 1.3rem; font-variant-numeric: tabular-nums; font-family: var(--display); }
+.stat span { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 14px; font-weight: 600; cursor: pointer; min-height: 52px; display: flex; align-items: center; gap: 10px; }
+.opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
+.opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+.opt:disabled { cursor: default; }
+.quizq { font-family: var(--display); font-size: 1.3rem; line-height: 1.3; }
+
+/* Tab bar */
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+nav.tabs .in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tab-h); }
+nav.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: var(--muted); font-size: .7rem; font-weight: 700; }
+nav.tabs a[aria-current="page"] { color: var(--accent); }
+nav.tabs svg { width: 24px; height: 24px; }
+.banner { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+.banner b { display: block; font-family: var(--display); font-size: 1.1rem; }
+.banner small { display: block; color: var(--muted); font-size: .82rem; }
+.banner .arr { font-size: 1.6rem; color: var(--accent); }
+.bunch svg { width: 36px; height: 40px; display: block; }
+.why { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: .93rem; display: flex; flex-direction: column; gap: 6px; }
+.scales { display: grid; grid-template-columns: max-content 1fr; gap: 5px 12px; align-items: center; font-size: .84rem; color: var(--muted); margin: 6px 0; }
+.meter { display: inline-flex; gap: 3px; }
+.meter i { width: 16px; height: 8px; border-radius: 2px; background: var(--surface-2); }
+.meter i.on { background: var(--accent); }
+.row.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.row b { color: var(--ink); }
+.empty { padding: 24px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { .flash-in, .card { transition: none; } }
+</style>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><b>Cellar Atlas</b><span id="tagline"></span></div>
+  <div class="seg" role="group" aria-label="Language" id="langs">
+    <button type="button" data-lang="0">UA</button><button type="button" data-lang="1">EN</button><button type="button" data-lang="2">FR</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="view" id="v-learn"></div>
+  <div class="view" id="v-drink" hidden></div>
+  <div class="view" id="v-grapes" hidden></div>
+  <div class="view" id="v-map" hidden></div>
+  <div class="view" id="v-houses" hidden></div>
+  <div class="view" id="v-review" hidden></div>
+</main>
+
+<nav class="tabs" aria-label="Sections"><div class="in" id="tabbar"></div></nav>
+
+<script src="data.js"></script>
+<script src="drinks2.js"></script>
+<script src="grapes.js"></script>
+<script src="vendor/echarts.min.js"></script>
+<script src="vendor/world.js"></script>
+<script>
+(function () {
+"use strict";
+var D = window.DRINKS || [];
+var byId = {}; D.forEach(function (d) { byId[d.id] = d; });
+var G = window.GRAPES || [];
+var gById = {}; G.forEach(function (g) { gById[g.id] = g; });
+var GRAPE_RED = "#8E1F3A", GRAPE_WHITE = "#CDB450";
+var GP = { id: "grapes", name: ["Сорти винограду", "Grape varieties", "Cépages"], color: "#6B2D5C" };
+
+/* ---------- storage ---------- */
+var KEY = "cellarAtlas.v1";
+var store = { lang: 0, boxes: {}, quizBest: 0, quizDone: 0, quizRight: 0 };
+try { var raw = localStorage.getItem(KEY); if (raw) { var s = JSON.parse(raw); for (var k in s) store[k] = s[k]; } } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+/* ---------- i18n ---------- */
+var L = store.lang;
+function t(x) { return Array.isArray(x) ? (x[L] || x[1] || x[0]) : x; }
+var UI = {
+  tagline: ["Вина, бренді та міцне — шпаргалка", "Wine, brandy & spirits — pocket guide", "Vins, eaux-de-vie et spiritueux — guide de poche"],
+  learn: ["Вивчати", "Learn", "Apprendre"], map: ["Мапа", "Map", "Carte"], houses: ["Будинки", "Houses", "Maisons"], review: ["Повторення", "Review", "Révision"],
+  learnTitle: ["Що в келиху?", "What’s in the glass?", "Qu’y a-t-il dans le verre ?"],
+  learnSub: ["Оберіть напій: історія, виробництво, типи, регіони й будинки.", "Pick a drink: history, production, types, regions and houses.", "Choisissez une boisson : histoire, fabrication, types, régions et maisons."],
+  search: ["Пошук: напій, регіон, будинок…", "Search a drink, region, house…", "Chercher une boisson, une région, une maison…"],
+  all: ["Усі", "All", "Tous"], catwine: ["Вина", "Wines", "Vins"], catspirit: ["Міцні", "Spirits", "Spiritueux"], catliqueur: ["Лікери й аперитиви", "Liqueurs & aperitifs", "Liqueurs et apéritifs"], catbrew: ["Пиво й саке", "Beer & sake", "Bière et saké"],
+  back: ["Назад", "Back", "Retour"], abv: ["Міцність", "ABV", "Degré"], base: ["Сировина", "Made from", "Matière"],
+  history: ["Історія", "History", "Histoire"], process: ["Як виробляють", "How it’s made", "Fabrication"], types: ["Типи", "Types", "Types"],
+  regions: ["Де виробляють", "Where it’s made", "Où on le produit"], housesT: ["Будинки та виробники", "Houses & producers", "Maisons et producteurs"],
+  popular: ["Популярний", "Popular", "Populaire"], underrated: ["Недооцінений", "Underrated", "Sous-estimé"],
+  popularP: ["Популярні", "Popular", "Populaires"], underratedP: ["Недооцінені", "Underrated", "Sous-estimés"],
+  since: ["з", "since", "depuis"], onMap: ["Показати на мапі", "Show on map", "Voir sur la carte"], drill: ["Повторити цей напій", "Review this drink", "Réviser cette boisson"],
+  mastered: ["вивчено", "learned", "appris"],
+  mapTitle: ["Мапа регіонів", "Regions map", "Carte des régions"], mapHint: ["Торкніться точки. Зводьте пальці, щоб наблизити.", "Tap a dot. Pinch to zoom.", "Touchez un point. Pincez pour zoomer."],
+  mapPick: ["Оберіть точку на мапі, щоб побачити регіон.", "Pick a dot on the map to see the region.", "Choisissez un point sur la carte pour voir la région."],
+  openDrink: ["Відкрити напій", "Open drink", "Ouvrir la boisson"], mapFail: ["Мапа не завантажилась. Перевірте інтернет і оновіть сторінку.", "The map didn’t load. Check your connection and reload.", "La carte n’a pas chargé. Vérifiez la connexion et rechargez."],
+  housesTitle: ["Будинки", "Houses", "Maisons"], housesSub: ["Відомі марки й маловідомі перлини.", "Famous names and hidden gems.", "Grands noms et pépites méconnues."],
+  nothing: ["Нічого не знайдено.", "Nothing found.", "Aucun résultat."],
+  reviewTitle: ["Повторення", "Review", "Révision"], cards: ["Картки", "Flashcards", "Fiches"], quiz: ["Тест", "Quiz", "Quiz"],
+  allDrinks: ["Усі напої", "All drinks", "Toutes les boissons"], tapFlip: ["Торкніться, щоб перевернути", "Tap to flip", "Touchez pour retourner"],
+  again: ["Ще раз", "Again", "Encore"], know: ["Знаю", "I know it", "Je sais"],
+  toLearn: ["вчити", "to learn", "à apprendre"], inProgress: ["в процесі", "in progress", "en cours"], learned: ["вивчено", "learned", "appris"],
+  next: ["Далі", "Next", "Suivant"], score: ["Рахунок", "Score", "Score"], streak: ["Серія", "Streak", "Série"], best: ["Рекорд", "Best", "Record"],
+  right: ["Правильно!", "Correct!", "Exact !"], wrongA: ["Правильна відповідь:", "The answer is:", "La bonne réponse :"],
+  reset: ["Скинути прогрес", "Reset progress", "Réinitialiser"], resetSure: ["Точно скинути? Торкніться ще раз", "Sure? Tap again", "Sûr ? Touchez encore"],
+  qHouse: ["Що виробляє {x}?", "What does {x} make?", "Que produit {x} ?"],
+  qRegion: ["Чим відомий регіон {x}?", "What is the {x} region known for?", "Pour quoi la région {x} est-elle connue ?"],
+  qType: ["«{x}» — тип якого напою?", "“{x}” is a type of which drink?", "« {x} » est un type de quelle boisson ?"],
+  qYear: ["Коли засновано {x}?", "When was {x} founded?", "Quand {x} a-t-il été fondé ?"],
+  qWhere: ["Де розташований {x}?", "Where is {x} based?", "Où se trouve {x} ?"],
+  cHouse: ["{x}: що це за будинок?", "{x}: what is this house?", "{x} : quelle est cette maison ?"],
+  cType: ["{d}: що таке «{x}»?", "{d}: what is “{x}”?", "{d} : qu’est-ce que « {x} » ?"],
+  cStep: ["{d}: етап «{x}»", "{d}: the “{x}” step", "{d} : l’étape « {x} »"],
+  cRegion: ["Регіон {x}: який напій і чим відомий?", "{x}: which drink, and what is it known for?", "{x} : quelle boisson, et pourquoi ?"],
+  cHist: ["{d}: коротка історія", "{d}: a short history", "{d} : brève histoire"],
+  grapes: ["Сорти винограду", "Grape varieties", "Cépages"],
+  grapesSub: ["Чим відрізняються сорти: танін, кислотність, тіло, аромат і де вони найкращі.", "How varieties differ: tannin, acidity, body, aroma and where they shine.", "Ce qui distingue les cépages : tanins, acidité, corps, arômes et terroirs."],
+  grapesBanner: ["17 сортів: смак, клімат і мапа, де вони ростуть", "17 varieties: taste, climate and a map of where they grow", "17 cépages : goût, climat et carte des terroirs"],
+  seeGrapes: ["Сорти винограду →", "Grape varieties →", "Cépages →"],
+  whyDiff: ["Чому сорти різні", "Why varieties differ", "Pourquoi les cépages diffèrent"],
+  redP: ["Червоні", "Red", "Rouges"], whiteP: ["Білі", "White", "Blancs"], redS: ["Червоний", "Red", "Rouge"], whiteS: ["Білий", "White", "Blanc"],
+  tannin: ["Танін", "Tannin", "Tanins"], acid: ["Кислотність", "Acidity", "Acidité"], body: ["Тіло", "Body", "Corps"],
+  aroma: ["Аромат", "Aromas", "Arômes"], climate: ["Клімат", "Climate", "Climat"], whereGrown: ["Де найкращий", "Where it shines", "Où il excelle"],
+  cool: ["прохолодний", "cool", "frais"], mod: ["помірний", "moderate", "tempéré"], warm: ["теплий", "warm", "chaud"],
+  showAll: ["Показати всі", "Show all", "Tout afficher"],
+  cGrape: ["Сорт {x}: який смак і де росте?", "{x}: how does it taste and where does it grow?", "{x} : quel goût et où pousse-t-il ?"],
+  qGrapeAroma: ["Який сорт пахне так: {x}?", "Which grape smells like this: {x}?", "Quel cépage sent ceci : {x} ?"],
+  qGrapeWhere: ["Який сорт найкращий у регіоні {x}?", "Which grape shines in {x}?", "Quel cépage excelle à {x} ?"],
+  doneDeck: ["Усі картки в цьому наборі вивчено. Оберіть інший напій або скиньте прогрес.", "Every card in this set is learned. Pick another drink or reset progress.", "Toutes les fiches de ce jeu sont apprises. Choisissez une autre boisson ou réinitialisez."]
+};
+function u(k, vars) { var s = t(UI[k]); if (vars) for (var v in vars) s = s.split("{" + v + "}").join(vars[v]); return s; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function $(id) { return document.getElementById(id); }
+
+/* ---------- glass icons ---------- */
+var gid = 0;
+var SHAPES = {
+  wine:    { o: "M11 6H29C29 18 26 25 20 26C14 25 11 18 11 6Z", x: "M20 26V40M13 41H27", y: 14 },
+  flute:   { o: "M15.5 3H24.5C24.5 17 23 26 20 27C17 26 15.5 17 15.5 3Z", x: "M20 27V41M14 42H26", y: 8 },
+  snifter: { o: "M13 8C7 13 7 26 20 28C33 26 33 13 27 8Z", x: "M20 28V38M13 39H27", y: 19 },
+  tumbler: { o: "M9 14L11 41H29L31 14Z", x: "", y: 27 },
+  highball:{ o: "M12 5L13 42H27L28 5Z", x: "", y: 15 },
+  shot:    { o: "M13 18L14.5 41H25.5L27 18Z", x: "", y: 24 },
+  pint:    { o: "M10 5L13 43H27L30 5Z", x: "", y: 11, foam: 1 },
+  cup:     { o: "M8 18H32C32 30 27 35 20 35C13 35 8 30 8 18Z", x: "M15 38H25", y: 22 }
+};
+function glass(d, onColor) {
+  var s = SHAPES[d.glass] || SHAPES.tumbler, id = "g" + (++gid);
+  var stroke = onColor ? "rgba(255,255,255,.95)" : "var(--ink)";
+  return '<svg class="glass" viewBox="0 0 40 48" aria-hidden="true"><defs><clipPath id="' + id + '"><path d="' + s.o + '"/></clipPath></defs>' +
+    '<rect x="0" y="' + s.y + '" width="40" height="48" fill="' + d.color + '" clip-path="url(#' + id + ')"/>' +
+    (s.foam ? '<rect x="0" y="5" width="40" height="' + (s.y - 5) + '" fill="' + (onColor ? "#fff" : "var(--surface)") + '" clip-path="url(#' + id + ')"/>' : "") +
+    '<path d="' + s.o + '" fill="none" stroke="' + stroke + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+    (s.x ? '<path d="' + s.x + '" fill="none" stroke="' + stroke + '" stroke-width="1.6" stroke-linecap="round"/>' : "") + '</svg>';
+}
+
+/* ---------- flashcards ---------- */
+function buildCards() {
+  var cards = [];
+  D.forEach(function (d) {
+    var dn = t(d.name);
+    d.houses.forEach(function (h, i) { cards.push({ id: d.id + ":h" + i, d: d.id, q: u("cHouse", { x: h.n }), a: dn + " · " + t(h.r) + (h.y ? " · " + h.y : "") + "\n" + t(h.d) }); });
+    d.types.forEach(function (x, i) { cards.push({ id: d.id + ":t" + i, d: d.id, q: u("cType", { d: dn, x: t(x.n) }), a: t(x.d) }); });
+    d.process.forEach(function (x, i) { cards.push({ id: d.id + ":p" + i, d: d.id, q: u("cStep", { d: dn, x: t(x.n) }), a: t(x.d) }); });
+    d.regions.forEach(function (x, i) { cards.push({ id: d.id + ":r" + i, d: d.id, q: u("cRegion", { x: t(x.n) }), a: dn + ". " + t(x.d) }); });
+    cards.push({ id: d.id + ":hist", d: d.id, q: u("cHist", { d: dn }), a: t(d.history) });
+  });
+  G.forEach(function (g) {
+    cards.push({ id: "grapes:" + g.id, d: "grapes", q: u("cGrape", { x: t(g.n) }),
+      a: u(g.col === "red" ? "redS" : "whiteS") + " · " + u("tannin") + " " + g.t + "/5 · " + u("acid") + " " + g.a + "/5 · " + u("body") + " " + g.b + "/5\n" +
+         u("aroma") + ": " + t(g.ar) + "\n" + u("whereGrown") + ": " + g.r.map(function (r) { return t(r.n); }).join(", ") + "\n" + t(g.d) });
+  });
+  return cards;
+}
+function box(id) { return store.boxes[id] || 0; }
+function mastery(drinkId) {
+  var c = buildCards().filter(function (x) { return x.d === drinkId; });
+  var got = c.filter(function (x) { return box(x.id) >= 3; }).length;
+  return c.length ? got / c.length : 0;
+}
+
+/* ---------- state + routing ---------- */
+var state = { tab: "learn", drink: null, cat: "all", q: "", mapDrink: "all", mapSel: null, hFilter: "all", hDrink: "all", rMode: "cards", rDrink: "all", card: null, flipped: false, quiz: null, streak: 0, resetArm: false, grapesView: false, gf: "all", grapeSel: null };
+var TABS = [
+  { k: "learn", icon: '<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5C4.7 20 4 19.3 4 18.5Z M13 4h5.5c.8 0 1.5.7 1.5 1.5v13c0 .8-.7 1.5-1.5 1.5H13Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' },
+  { k: "map", icon: '<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0C18.5 14.9 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/>' },
+  { k: "houses", icon: '<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' },
+  { k: "review", icon: '<rect x="3.5" y="6" width="13" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3.5h10.5a2 2 0 0 1 2 2V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
+];
+function route() {
+  var h = (location.hash || "").replace("#", "");
+  state.grapesView = false;
+  if (h.indexOf("drink-") === 0 && byId[h.slice(6)]) { state.tab = "learn"; state.drink = h.slice(6); }
+  else if (h === "grapes") { state.tab = "learn"; state.drink = null; state.grapesView = true; }
+  else if (["map", "houses", "review", "learn"].indexOf(h) >= 0) { state.tab = h; state.drink = null; }
+  else { state.tab = "learn"; state.drink = null; }
+  render(true);
+}
+function go(hash) { if (location.hash === "#" + hash) route(); else location.hash = hash; }
+
+/* ---------- renderers ---------- */
+function renderChrome() {
+  document.documentElement.lang = ["uk", "en", "fr"][L];
+  $("tagline").textContent = u("tagline");
+  Array.prototype.forEach.call($("langs").children, function (b) { b.setAttribute("aria-pressed", String(+b.dataset.lang === L)); });
+  $("tabbar").innerHTML = TABS.map(function (x) {
+    return '<a href="#' + x.k + '"' + (state.tab === x.k ? ' aria-current="page"' : "") + '><svg viewBox="0 0 24 24" aria-hidden="true">' + x.icon + "</svg>" + u(x.k) + "</a>";
+  }).join("");
+}
+
+function matches(d, q) {
+  if (!q) return true;
+  var hay = [].concat(d.name, d.base, d.regions.map(function (r) { return r.n.join(" "); }), d.houses.map(function (h) { return h.n; }), d.types.map(function (x) { return x.n.join(" "); })).join(" ").toLowerCase();
+  return hay.indexOf(q.toLowerCase()) >= 0;
+}
+function renderLearn() {
+  var cats = ["all", "wine", "spirit", "liqueur", "brew"];
+  var list = D.filter(function (d) { return (state.cat === "all" || d.cat === state.cat) && matches(d, state.q); });
+  $("v-learn").innerHTML =
+    '<p class="eyebrow">' + u("learn") + '</p><h1 style="margin-top:4px">' + u("learnTitle") + '</h1><p class="muted" style="margin:6px 0 14px">' + u("learnSub") + "</p>" +
+    '<input class="search" id="q" type="search" autocomplete="off" placeholder="' + esc(u("search")) + '" value="' + esc(state.q) + '">' +
+    '<div class="chips">' + cats.map(function (c) { return '<button type="button" class="chip" data-cat="' + c + '" aria-pressed="' + (state.cat === c) + '">' + u(c === "all" ? "all" : "cat" + c) + "</button>"; }).join("") + "</div>" +
+    '<a class="banner" href="#grapes"><span class="bunch" aria-hidden="true">' + bunch() + '</span><span><b>' + u("grapes") + "</b><small>" + u("grapesBanner") + '</small></span><span class="arr" aria-hidden="true">›</span></a>' +
+    (list.length ? '<div class="grid">' + list.map(function (d) {
+      var m = Math.round(mastery(d.id) * 100);
+      return '<button type="button" class="card" data-drink="' + d.id + '">' + glass(d) + '<span class="name">' + esc(t(d.name)) + '</span><span class="meta">' + d.abv + " · " + esc(t(d.base)) + '</span><span class="bar" title="' + m + "% " + u("mastered") + '"><i style="width:' + m + '%"></i></span></button>';
+    }).join("") + "</div>" : '<p class="empty">' + u("nothing") + "</p>");
+  var q = $("q");
+  q.addEventListener("input", function () { state.q = q.value; var pos = q.selectionStart; renderLearn(); var n = $("q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} });
+}
+
+function houseRow(h, d) {
+  return '<div class="row"><div class="hd"><h3>' + esc(h.n) + '</h3><span class="pill ' + (h.p ? "pop" : "gem") + '">' + u(h.p ? "popular" : "underrated") + "</span></div>" +
+    '<span class="year">' + (d ? esc(t(d.name)) + " · " : "") + esc(t(h.r)) + (h.y ? " · " + u("since") + " " + h.y : "") + "</span><p>" + esc(t(h.d)) + "</p></div>";
+}
+function renderDrink() {
+  var d = byId[state.drink]; if (!d) return;
+  var pop = d.houses.filter(function (h) { return h.p; }), gem = d.houses.filter(function (h) { return !h.p; });
+  var m = Math.round(mastery(d.id) * 100);
+  var regHtml = '<section class="block" id="s-reg"><h2>' + u("regions") + "</h2>" +
+      (mapOk ? '<div id="dmap" class="mapbox" role="img" aria-label="' + esc(u("regions")) + '"></div><p class="map-note">' + u("mapHint") + "</p>" : '<p class="empty">' + u("mapFail") + "</p>") +
+      '<div class="list">' + d.regions.map(function (x, i) { return '<div class="row"><div class="hd" style="justify-content:flex-start"><span class="num" style="width:26px;height:26px;font-size:.8rem;background:' + d.color + ';color:#fff">' + (i + 1) + "</span><h3>" + esc(t(x.n)) + "</h3></div><p>" + esc(t(x.d)) + "</p></div>"; }).join("") + '</div><div class="btns"><button type="button" class="btn ghost" id="toMap">' + u("onMap") + "</button></div></section>";
+  $("v-drink").innerHTML =
+    '<button type="button" class="back" id="back">‹ ' + u("back") + "</button>" +
+    '<div class="hero" style="background:linear-gradient(160deg, color-mix(in srgb,' + d.color + ' 78%, #000), color-mix(in srgb,' + d.color + ' 42%, #000))"><div><p class="eyebrow" style="color:rgba(255,255,255,.75)">' + u("cat" + d.cat) + "</p><h1>" + esc(t(d.name)) + "</h1><p>" + esc(t(d.summary)) + "</p></div>" + glass(d, true) + "</div>" +
+    '<div class="facts"><div class="fact"><span class="eyebrow">' + u("abv") + "</span><b>" + d.abv + '</b></div><div class="fact"><span class="eyebrow">' + u("base") + "</span><b>" + esc(t(d.base)) + "</b></div></div>" +
+    '<div class="jump"><div class="chips">' + [["s-reg", "regions"], ["s-hist", "history"], ["s-proc", "process"], ["s-types", "types"], ["s-houses", "housesT"]].map(function (x) { return '<button type="button" class="chip" data-jump="' + x[0] + '">' + u(x[1]) + "</button>"; }).join("") + "</div></div>" +
+    regHtml +
+    '<section class="block" id="s-hist"><h2>' + u("history") + '</h2><p class="prose">' + esc(t(d.history)) + "</p></section>" +
+    '<section class="block" id="s-proc"><h2>' + u("process") + '</h2><ol class="steps">' + d.process.map(function (s, i) { return '<li><span class="num">' + (i + 1) + "</span><div><h3>" + esc(t(s.n)) + "</h3><p>" + esc(t(s.d)) + "</p></div></li>"; }).join("") + "</ol></section>" +
+    '<section class="block" id="s-types"><h2>' + u("types") + '</h2><div class="list">' + d.types.map(function (x) { return '<div class="row"><h3>' + esc(t(x.n)) + "</h3><p>" + esc(t(x.d)) + "</p></div>"; }).join("") + "</div>" +
+      (["wine", "champagne", "port", "cognac", "armagnac"].indexOf(d.id) >= 0 ? '<div class="btns"><a class="btn ghost" style="text-align:center;text-decoration:none" href="#grapes">' + u("seeGrapes") + "</a></div>" : "") + "</section>" +
+    '<section class="block" id="s-houses"><h2>' + u("housesT") + "</h2>" +
+      '<p class="eyebrow">' + u("popularP") + '</p><div class="list">' + pop.map(function (h) { return houseRow(h); }).join("") + "</div>" +
+      '<p class="eyebrow" style="margin-top:6px">' + u("underratedP") + '</p><div class="list">' + gem.map(function (h) { return houseRow(h); }).join("") + "</div></section>" +
+    '<section class="block"><div class="row"><div class="hd"><h3>' + u("review") + '</h3><span class="year">' + m + "% " + u("mastered") + '</span></div><div class="bar"><i style="width:' + m + '%"></i></div></div><div class="btns"><button type="button" class="btn" id="toReview">' + u("drill") + "</button></div></section>";
+  $("back").onclick = function () { if (history.length > 1) history.back(); else go("learn"); };
+  $("toMap").onclick = function () { state.mapDrink = d.id; state.mapSel = null; go("map"); };
+  $("toReview").onclick = function () { state.rDrink = d.id; state.rMode = "cards"; state.card = null; state.quiz = null; go("review"); };
+  setTimeout(drawDrinkMap, 0);
+}
+var dchart = null;
+function drawDrinkMap() {
+  var el = $("dmap"), d = byId[state.drink]; if (!mapOk || !el || !d) return;
+  if (dchart) dchart.dispose();
+  dchart = echarts.init(el);
+  var pts = d.regions.map(function (r, i) { return { name: (i + 1) + ". " + t(r.n), value: [r.c[0], r.c[1]], itemStyle: { color: d.color } }; });
+  var v = mapView(pts, true); v.zoom = Math.min(v.zoom, 6);
+  dchart.setOption({
+    backgroundColor: css("--sea"),
+    tooltip: { trigger: "item", confine: true, formatter: function (p) { var r = d.regions[p.dataIndex]; return "<b>" + esc(t(r.n)) + "</b><br>" + esc(t(r.d)); }, extraCssText: "max-width:240px;white-space:normal" },
+    geo: { map: "world", roam: true, center: v.center, zoom: v.zoom, scaleLimit: { min: 1, max: 60 },
+      itemStyle: { areaColor: css("--land"), borderColor: css("--line"), borderWidth: .6 },
+      emphasis: { itemStyle: { areaColor: css("--land") }, label: { show: false } }, label: { show: false }, silent: true },
+    series: [{ type: "scatter", coordinateSystem: "geo", data: pts, symbolSize: 20,
+      itemStyle: { borderColor: "#fff", borderWidth: 2, shadowBlur: 6, shadowColor: "rgba(0,0,0,.3)" },
+      label: { show: true, formatter: function (p) { return String(p.dataIndex + 1); }, position: "inside", color: "#fff", fontWeight: 800, fontSize: 11 } }]
+  }, true);
+}
+
+/* map */
+var chart = null, mapOk = typeof window.echarts !== "undefined";
+function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function mapPoints() {
+  var pts = [];
+  D.forEach(function (d) {
+    if (state.mapDrink !== "all" && state.mapDrink !== d.id) return;
+    d.regions.forEach(function (r, i) { pts.push({ name: t(r.n), value: [r.c[0], r.c[1]], did: d.id, ri: i, itemStyle: { color: d.color } }); });
+  });
+  return pts;
+}
+function mapView(pts, force) {
+  if ((!force && state.mapDrink === "all") || !pts.length) return { center: [12, 40], zoom: 1.6 };
+  var xs = pts.map(function (p) { return p.value[0]; }), ys = pts.map(function (p) { return p.value[1]; });
+  var minx = Math.min.apply(0, xs), maxx = Math.max.apply(0, xs), miny = Math.min.apply(0, ys), maxy = Math.max.apply(0, ys);
+  var span = Math.max(maxx - minx, (maxy - miny) * 1.6, 3);
+  return { center: [(minx + maxx) / 2, (miny + maxy) / 2], zoom: Math.max(1.2, Math.min(28, 260 / span)) };
+}
+function drawMap() {
+  if (!mapOk || !$("map")) return;
+  if (!chart || chart.getDom() !== $("map")) { if (chart) chart.dispose(); chart = echarts.init($("map")); chart.on("click", function (p) { if (p.data && p.data.did) { state.mapSel = { did: p.data.did, ri: p.data.ri }; renderMapInfo(); } }); }
+  var pts = mapPoints(), v = mapView(pts);
+  chart.setOption({
+    backgroundColor: css("--sea"),
+    geo: { map: "world", roam: true, center: v.center, zoom: v.zoom, scaleLimit: { min: 1, max: 60 },
+      itemStyle: { areaColor: css("--land"), borderColor: css("--line"), borderWidth: .6 },
+      emphasis: { itemStyle: { areaColor: css("--land") }, label: { show: false } }, label: { show: false }, silent: true },
+    series: [{ type: "scatter", coordinateSystem: "geo", data: pts, symbolSize: 13,
+      itemStyle: { borderColor: css("--surface"), borderWidth: 2, shadowBlur: 6, shadowColor: "rgba(0,0,0,.25)" },
+      emphasis: { label: { show: true, formatter: "{b}", position: "top", color: css("--ink"), fontWeight: 700, fontSize: 12, backgroundColor: css("--surface"), padding: [3, 6], borderRadius: 6 } } }]
+  }, true);
+}
+function renderMapInfo() {
+  var el = $("mapinfo"); if (!el) return;
+  var s = state.mapSel;
+  if (!s) { el.innerHTML = '<p class="empty">' + u("mapPick") + "</p>"; return; }
+  var d = byId[s.did], r = d.regions[s.ri];
+  var hs = d.houses.filter(function (h) { return t(h.r) === t(r.n) || t(r.n).indexOf(t(h.r)) >= 0 || t(h.r).indexOf(t(r.n).split(",")[0]) >= 0; });
+  el.innerHTML = '<div class="row"><div class="hd"><h3>' + esc(t(r.n)) + '</h3><span class="chip" style="pointer-events:none"><span class="dot" style="background:' + d.color + '"></span>' + esc(t(d.name)) + "</span></div><p>" + esc(t(r.d)) + "</p></div>" +
+    (hs.length ? '<div class="list" style="margin-top:8px">' + hs.map(function (h) { return houseRow(h); }).join("") + "</div>" : "") +
+    '<div class="btns" style="margin-top:10px"><button type="button" class="btn" data-open="' + d.id + '">' + u("openDrink") + "</button></div>";
+}
+function renderMap() {
+  $("v-map").innerHTML = '<p class="eyebrow">' + u("map") + '</p><h1 style="margin-top:4px">' + u("mapTitle") + "</h1>" +
+    '<div class="chips"><button type="button" class="chip" data-md="all" aria-pressed="' + (state.mapDrink === "all") + '">' + u("all") + "</button>" +
+    D.map(function (d) { return '<button type="button" class="chip" data-md="' + d.id + '" aria-pressed="' + (state.mapDrink === d.id) + '"><span class="dot" style="background:' + d.color + '"></span>' + esc(t(d.name)) + "</button>"; }).join("") + "</div>" +
+    (mapOk ? '<div id="map" role="img" aria-label="' + esc(u("mapTitle")) + '"></div><p class="map-note">' + u("mapHint") + "</p>" : '<p class="empty">' + u("mapFail") + "</p>") +
+    '<div class="info" id="mapinfo"></div>';
+  renderMapInfo();
+  setTimeout(drawMap, 0);
+}
+
+/* grapes */
+var WHY = [
+  ["Колір — у шкірці: сік майже всіх сортів світлий, тому з червоного Піно Нуар роблять і біле шампанське.", "Colour lives in the skin: almost all grape juice is pale, so even white Champagne can come from red Pinot Noir.", "La couleur est dans la peau : le jus est presque toujours clair, d’où le champagne blanc issu de pinot noir."],
+  ["Товща шкірка — більше таніну: Каберне терпкий, Піно Нуар ніжний.", "Thicker skin means more tannin: Cabernet is grippy, Pinot Noir is silky.", "Peau épaisse, plus de tanins : le cabernet est ferme, le pinot noir soyeux."],
+  ["Прохолодний клімат зберігає кислотність, теплий дає більше цукру й спирту.", "Cool climates keep acidity; warm ones give more sugar and alcohol.", "Le climat frais garde l’acidité ; le chaud donne plus de sucre et d’alcool."],
+  ["Кожен сорт має свої ароматні речовини: смородина в Каберне, перець у Сира, агрус у Совіньйон Блан.", "Each variety has its own aroma compounds: blackcurrant in Cabernet, pepper in Syrah, gooseberry in Sauvignon Blanc.", "Chaque cépage a ses arômes : cassis du cabernet, poivre de la syrah, groseille du sauvignon."]
+];
+function bunch() {
+  var berries = [[12, 14], [20, 14], [28, 14], [16, 21], [24, 21], [20, 28], [12, 21], [28, 21], [16, 28], [24, 28], [20, 35]], s = "";
+  berries.forEach(function (b, i) { s += '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="4.2" fill="' + (i % 3 ? GRAPE_RED : "#B0425E") + '"/>'; });
+  return '<svg viewBox="0 0 40 44"><path d="M20 10V3M20 5C24 2 29 3 31 6" fill="none" stroke="var(--good)" stroke-width="1.8" stroke-linecap="round"/>' + s + "</svg>";
+}
+function meter(v) { var s = ""; for (var i = 1; i <= 5; i++) s += "<i" + (i <= v ? ' class="on"' : "") + "></i>"; return '<span class="meter" role="img" aria-label="' + v + '/5">' + s + "</span>"; }
+var gchart = null;
+function renderGrapes() {
+  var list = G.filter(function (g) { return state.gf === "all" || g.col === state.gf; });
+  var sel = state.grapeSel && gById[state.grapeSel];
+  $("v-grapes").innerHTML =
+    '<button type="button" class="back" id="gback">‹ ' + u("back") + "</button>" +
+    '<p class="eyebrow">' + u("learn") + '</p><h1 style="margin-top:4px">' + u("grapes") + '</h1><p class="muted" style="margin-top:6px">' + u("grapesSub") + "</p>" +
+    '<div class="row" style="margin-top:14px"><h3>' + u("whyDiff") + '</h3><ul class="why">' + WHY.map(function (x) { return "<li>" + esc(t(x)) + "</li>"; }).join("") + "</ul></div>" +
+    '<div class="chips">' + [["all", "all"], ["red", "redP"], ["white", "whiteP"]].map(function (x) { return '<button type="button" class="chip" data-gf="' + x[0] + '" aria-pressed="' + (state.gf === x[0]) + '">' + (x[0] === "all" ? "" : '<span class="dot" style="background:' + (x[0] === "red" ? GRAPE_RED : GRAPE_WHITE) + '"></span>') + u(x[1]) + "</button>"; }).join("") + "</div>" +
+    (sel ? '<div class="hd" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px"><h2>' + esc(t(sel.n)) + '</h2><button type="button" class="chip" data-grape="">' + u("showAll") + "</button></div>" : "") +
+    (mapOk ? '<div id="gmap" class="mapbox" role="img" aria-label="' + esc(u("grapes")) + '"></div><p class="map-note">' + u("mapHint") + "</p>" : '<p class="empty">' + u("mapFail") + "</p>") +
+    '<div class="list" style="margin-top:14px">' + list.map(function (g) {
+      return '<div class="row' + (state.grapeSel === g.id ? " sel" : "") + '" id="g-' + g.id + '"><div class="hd"><h3 style="font-family:var(--display);font-size:1.15rem">' + esc(t(g.n)) + '</h3><span class="chip" style="pointer-events:none;min-height:0;padding:3px 10px;font-size:.75rem"><span class="dot" style="background:' + (g.col === "red" ? GRAPE_RED : GRAPE_WHITE) + '"></span>' + u(g.col === "red" ? "redS" : "whiteS") + "</span></div>" +
+        "<p>" + esc(t(g.d)) + "</p>" +
+        '<div class="scales"><span>' + u("tannin") + "</span>" + meter(g.t) + "<span>" + u("acid") + "</span>" + meter(g.a) + "<span>" + u("body") + "</span>" + meter(g.b) + "</div>" +
+        "<p><b>" + u("aroma") + ":</b> " + esc(t(g.ar)) + "</p>" +
+        "<p><b>" + u("climate") + ":</b> " + u(g.cl) + "</p>" +
+        "<p><b>" + u("whereGrown") + ":</b> " + g.r.map(function (r) { return esc(t(r.n)); }).join(", ") + "</p>" +
+        '<div class="btns" style="margin-top:6px"><button type="button" class="btn ghost" data-grape="' + g.id + '">' + u("onMap") + "</button></div></div>";
+    }).join("") + "</div>";
+  $("gback").onclick = function () { go("learn"); };
+  setTimeout(drawGrapeMap, 0);
+}
+function drawGrapeMap() {
+  var el = $("gmap"); if (!mapOk || !el) return;
+  if (gchart) gchart.dispose();
+  gchart = echarts.init(el);
+  var src = state.grapeSel && gById[state.grapeSel] ? [gById[state.grapeSel]] : G.filter(function (g) { return state.gf === "all" || g.col === state.gf; });
+  var pts = [];
+  src.forEach(function (g) { g.r.forEach(function (r) { pts.push({ name: t(g.n) + " — " + t(r.n), value: [r.c[0], r.c[1]], gid: g.id, itemStyle: { color: g.col === "red" ? GRAPE_RED : GRAPE_WHITE } }); }); });
+  var v = state.grapeSel ? mapView(pts, true) : { center: [12, 30], zoom: 1.3 };
+  if (state.grapeSel) v.zoom = Math.min(v.zoom, 6);
+  gchart.setOption({
+    backgroundColor: css("--sea"),
+    tooltip: { trigger: "item", confine: true, formatter: function (p) { return esc(p.name); } },
+    geo: { map: "world", roam: true, center: v.center, zoom: v.zoom, scaleLimit: { min: 1, max: 60 },
+      itemStyle: { areaColor: css("--land"), borderColor: css("--line"), borderWidth: .6 },
+      emphasis: { itemStyle: { areaColor: css("--land") }, label: { show: false } }, label: { show: false }, silent: true },
+    series: [{ type: "scatter", coordinateSystem: "geo", data: pts, symbolSize: state.grapeSel ? 18 : 12,
+      itemStyle: { borderColor: "#fff", borderWidth: 2, shadowBlur: 6, shadowColor: "rgba(0,0,0,.3)" },
+      label: { show: !!state.grapeSel, formatter: function (p) { return p.name.split(" — ")[1] || p.name; }, position: "right", color: css("--ink"), fontWeight: 700, fontSize: 11, backgroundColor: css("--surface"), padding: [2, 5], borderRadius: 5 } }]
+  }, true);
+  gchart.on("click", function (p) {
+    if (!p.data || !p.data.gid || state.grapeSel) return;
+    var card = $("g-" + p.data.gid); if (card) { card.scrollIntoView({ block: "center" }); card.classList.add("sel"); setTimeout(function () { card.classList.remove("sel"); }, 1600); }
+  });
+}
+
+/* houses */
+function renderHouses() {
+  var rows = [];
+  D.forEach(function (d) { if (state.hDrink !== "all" && state.hDrink !== d.id) return; d.houses.forEach(function (h) { if (state.hFilter === "pop" && !h.p) return; if (state.hFilter === "gem" && h.p) return; rows.push({ h: h, d: d }); }); });
+  $("v-houses").innerHTML = '<p class="eyebrow">' + u("houses") + '</p><h1 style="margin-top:4px">' + u("housesTitle") + '</h1><p class="muted" style="margin-top:6px">' + u("housesSub") + "</p>" +
+    '<div class="chips" style="padding-bottom:0">' + [["all", "all"], ["pop", "popularP"], ["gem", "underratedP"]].map(function (x) { return '<button type="button" class="chip" data-hf="' + x[0] + '" aria-pressed="' + (state.hFilter === x[0]) + '">' + u(x[1]) + "</button>"; }).join("") + "</div>" +
+    '<div class="chips"><button type="button" class="chip" data-hd="all" aria-pressed="' + (state.hDrink === "all") + '">' + u("allDrinks") + "</button>" + D.map(function (d) { return '<button type="button" class="chip" data-hd="' + d.id + '" aria-pressed="' + (state.hDrink === d.id) + '"><span class="dot" style="background:' + d.color + '"></span>' + esc(t(d.name)) + "</button>"; }).join("") + "</div>" +
+    (rows.length ? '<div class="list">' + rows.map(function (x) { return houseRow(x.h, x.d); }).join("") + "</div>" : '<p class="empty">' + u("nothing") + "</p>");
+}
+
+/* review */
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function deck() { return buildCards().filter(function (c) { return state.rDrink === "all" || c.d === state.rDrink; }); }
+function nextCard() {
+  var c = deck(), open = c.filter(function (x) { return box(x.id) < 3; });
+  if (!open.length) { state.card = null; return; }
+  var weighted = [];
+  open.forEach(function (x) { var w = 3 - box(x.id); for (var i = 0; i < w * w; i++) weighted.push(x); });
+  var prev = state.card && state.card.id, choice = pick(weighted), tries = 0;
+  while (open.length > 1 && choice.id === prev && tries++ < 10) choice = pick(weighted);
+  state.card = choice; state.flipped = false;
+}
+function grapeQuiz() {
+  var g = pick(G), others = shuffle(G.filter(function (x) { return x.id !== g.id; })), q;
+  if (Math.random() < 0.5) q = u("qGrapeAroma", { x: t(g.ar) });
+  else {
+    var r = pick(g.r), rn = t(r.n); q = u("qGrapeWhere", { x: rn });
+    others = others.filter(function (x) { return !x.r.some(function (y) { return t(y.n) === rn; }); });
+  }
+  var ans = t(g.n);
+  return { q: q, ans: ans, opts: shuffle(others.slice(0, 3).map(function (x) { return t(x.n); }).concat([ans])), picked: null, d: "grapes" };
+}
+function makeQuiz() {
+  if (G.length && (state.rDrink === "grapes" || (state.rDrink === "all" && Math.random() < 0.25))) return grapeQuiz();
+  var pool = state.rDrink === "all" ? D : [byId[state.rDrink]];
+  var d = pick(pool), kind = pick(["house", "region", "type", "year", "where"]), q, ans, opts;
+  var others = shuffle(D.filter(function (x) { return x.id !== d.id; }));
+  if (kind === "house") { var h = pick(d.houses); q = u("qHouse", { x: h.n }); ans = t(d.name); opts = others.slice(0, 3).map(function (x) { return t(x.name); }); }
+  else if (kind === "region") { var r = pick(d.regions); q = u("qRegion", { x: t(r.n) }); ans = t(d.name); opts = others.slice(0, 3).map(function (x) { return t(x.name); }); }
+  else if (kind === "type") {
+    var ty = pick(d.types), tn = t(ty.n);
+    q = u("qType", { x: tn }); ans = t(d.name);
+    opts = others.filter(function (x) { return !x.types.some(function (y) { return t(y.n) === tn; }); }).slice(0, 3).map(function (x) { return t(x.name); });
+  } else if (kind === "year") {
+    var dated = d.houses.filter(function (z) { return z.y; }); if (!dated.length) { d = D[0]; dated = d.houses; } var hy = pick(dated); q = u("qYear", { x: hy.n }); ans = hy.y;
+    var ys = []; D.forEach(function (x) { x.houses.forEach(function (z) { if (z.y && z.y !== hy.y && ys.indexOf(z.y) < 0) ys.push(z.y); }); });
+    opts = shuffle(ys).slice(0, 3);
+  } else {
+    var hw = pick(d.houses); q = u("qWhere", { x: hw.n }); ans = t(hw.r);
+    var rs = []; D.forEach(function (x) { x.houses.forEach(function (z) { var rr = t(z.r); if (rr !== ans && rs.indexOf(rr) < 0) rs.push(rr); }); });
+    opts = shuffle(rs).slice(0, 3);
+  }
+  return { q: q, ans: ans, opts: shuffle(opts.concat([ans])), picked: null, d: d.id };
+}
+function renderReview() {
+  var c = deck(), counts = [0, 0, 0];
+  c.forEach(function (x) { var b = box(x.id); counts[b >= 3 ? 2 : b > 0 ? 1 : 0]++; });
+  var html = '<p class="eyebrow">' + u("review") + '</p><h1 style="margin-top:4px">' + u("reviewTitle") + "</h1>" +
+    '<div class="chips" style="padding-bottom:0"><div class="seg" role="group"><button type="button" data-rm="cards" aria-pressed="' + (state.rMode === "cards") + '">' + u("cards") + '</button><button type="button" data-rm="quiz" aria-pressed="' + (state.rMode === "quiz") + '">' + u("quiz") + "</button></div></div>" +
+    '<div class="chips"><button type="button" class="chip" data-rd="all" aria-pressed="' + (state.rDrink === "all") + '">' + u("allDrinks") + "</button>" +
+      '<button type="button" class="chip" data-rd="grapes" aria-pressed="' + (state.rDrink === "grapes") + '"><span class="dot" style="background:' + GP.color + '"></span>' + u("grapes") + "</button>" + D.map(function (d) { return '<button type="button" class="chip" data-rd="' + d.id + '" aria-pressed="' + (state.rDrink === d.id) + '"><span class="dot" style="background:' + d.color + '"></span>' + esc(t(d.name)) + "</button>"; }).join("") + "</div>";
+  if (state.rMode === "cards") {
+    if (!state.card || (state.rDrink !== "all" && state.card.d !== state.rDrink)) nextCard();
+    else { var fresh = c.filter(function (x) { return x.id === state.card.id; })[0]; if (fresh) state.card = fresh; }
+    html += '<div class="stats"><div class="stat"><b>' + counts[0] + "</b><span>" + u("toLearn") + '</span></div><div class="stat"><b>' + counts[1] + "</b><span>" + u("inProgress") + '</span></div><div class="stat"><b>' + counts[2] + "</b><span>" + u("learned") + "</span></div></div>";
+    if (state.card) {
+      var cd = byId[state.card.d] || GP;
+      html += '<div style="margin-top:14px" class="flash' + (state.flipped ? " flipped" : "") + '" id="flash" role="button" tabindex="0" aria-label="' + esc(u("tapFlip")) + '"><div class="flash-in">' +
+        '<div class="face"><span class="chip" style="pointer-events:none;align-self:flex-start"><span class="dot" style="background:' + cd.color + '"></span>' + esc(t(cd.name)) + '</span><p class="q">' + esc(state.card.q) + '</p><p class="hint">' + u("tapFlip") + "</p></div>" +
+        '<div class="face back"><p class="eyebrow">' + esc(state.card.q) + '</p><p class="a">' + esc(state.card.a).replace(/\n/g, "<br>") + "</p></div></div></div>" +
+        '<div class="btns" style="margin-top:12px"><button type="button" class="btn ghost" id="again">' + u("again") + '</button><button type="button" class="btn" id="know">' + u("know") + "</button></div>";
+    } else html += '<p class="empty" style="margin-top:14px">' + u("doneDeck") + "</p>";
+  } else {
+    if (!state.quiz || (state.rDrink !== "all" && state.quiz.d !== state.rDrink)) state.quiz = makeQuiz();
+    var z = state.quiz;
+    html += '<div class="stats"><div class="stat"><b>' + store.quizRight + "/" + store.quizDone + "</b><span>" + u("score") + '</span></div><div class="stat"><b>' + state.streak + "</b><span>" + u("streak") + '</span></div><div class="stat"><b>' + store.quizBest + "</b><span>" + u("best") + "</span></div></div>" +
+      '<p class="quizq" style="margin:16px 0 12px">' + esc(z.q) + '</p><div class="opts">' + z.opts.map(function (o, i) {
+        var cls = z.picked === null ? "" : (o === z.ans ? " right" : (i === z.picked ? " wrong" : ""));
+        return '<button type="button" class="opt' + cls + '" data-opt="' + i + '"' + (z.picked !== null ? " disabled" : "") + ">" + esc(o) + "</button>";
+      }).join("") + "</div>";
+    if (z.picked !== null) {
+      var ok = z.opts[z.picked] === z.ans;
+      html += '<p style="margin-top:12px;font-weight:700;color:' + (ok ? "var(--good)" : "var(--bad)") + '">' + (ok ? u("right") : u("wrongA") + " " + esc(z.ans)) + '</p><div class="btns" style="margin-top:10px"><button type="button" class="btn" id="qnext">' + u("next") + '</button><button type="button" class="btn ghost" data-open="' + z.d + '">' + u("openDrink") + "</button></div>";
+    }
+  }
+  html += '<div style="margin-top:28px;text-align:center"><button type="button" class="back" id="reset" style="color:var(--muted)">' + (state.resetArm ? u("resetSure") : u("reset")) + "</button></div>";
+  $("v-review").innerHTML = html;
+  var f = $("flash");
+  if (f) { var flip = function () { state.flipped = !state.flipped; f.classList.toggle("flipped", state.flipped); }; f.onclick = flip; f.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }; }
+  if ($("again")) $("again").onclick = function () { store.boxes[state.card.id] = Math.max(0, box(state.card.id) - 1) || 0; if (!store.boxes[state.card.id]) store.boxes[state.card.id] = 0; save(); nextCard(); renderReview(); };
+  if ($("know")) $("know").onclick = function () { store.boxes[state.card.id] = Math.min(3, box(state.card.id) + 1); save(); nextCard(); renderReview(); };
+  if ($("qnext")) $("qnext").onclick = function () { state.quiz = makeQuiz(); renderReview(); };
+  $("reset").onclick = function () {
+    if (!state.resetArm) { state.resetArm = true; renderReview(); return; }
+    store.boxes = {}; store.quizBest = 0; store.quizDone = 0; store.quizRight = 0; state.streak = 0; state.resetArm = false; save(); nextCard(); renderReview();
+  };
+}
+
+function render(scrollTop) {
+  renderChrome();
+  ["learn", "drink", "grapes", "map", "houses", "review"].forEach(function (k) { $("v-" + k).hidden = true; });
+  var v = state.tab === "learn" && state.drink ? "drink" : state.tab === "learn" && state.grapesView ? "grapes" : state.tab;
+  $("v-" + v).hidden = false;
+  if (v === "learn") renderLearn(); else if (v === "drink") renderDrink(); else if (v === "grapes") renderGrapes(); else if (v === "map") renderMap(); else if (v === "houses") renderHouses(); else renderReview();
+  if (scrollTop) window.scrollTo(0, 0);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("button, a"); if (!b) return;
+  var ds = b.dataset;
+  if (ds.lang !== undefined) { L = store.lang = +ds.lang; save(); if (state.card) state.card = null; state.quiz = null; render(false); return; }
+  if (ds.drink) { go("drink-" + ds.drink); return; }
+  if (ds.open) { go(ds.open === "grapes" ? "grapes" : "drink-" + ds.open); return; }
+  if (ds.gf) { state.gf = ds.gf; state.grapeSel = null; renderGrapes(); return; }
+  if (ds.grape !== undefined) { state.grapeSel = ds.grape || null; renderGrapes(); var gm = $("gmap"); if (gm && ds.grape) gm.scrollIntoView({ block: "center" }); return; }
+  if (ds.cat) { state.cat = ds.cat; renderLearn(); return; }
+  if (ds.jump) { var s = $(ds.jump); if (s) s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
+  if (ds.md) { state.mapDrink = ds.md; state.mapSel = null; renderMap(); return; }
+  if (ds.hf) { state.hFilter = ds.hf; renderHouses(); return; }
+  if (ds.hd) { state.hDrink = ds.hd; renderHouses(); return; }
+  if (ds.rm) { state.rMode = ds.rm; state.resetArm = false; renderReview(); return; }
+  if (ds.rd) { state.rDrink = ds.rd; state.card = null; state.quiz = null; state.resetArm = false; renderReview(); return; }
+  if (ds.opt !== undefined && state.quiz && state.quiz.picked === null) {
+    var z = state.quiz; z.picked = +ds.opt; store.quizDone++;
+    if (z.opts[z.picked] === z.ans) { store.quizRight++; state.streak++; store.quizBest = Math.max(store.quizBest, state.streak); } else state.streak = 0;
+    save(); renderReview(); return;
+  }
+});
+window.addEventListener("hashchange", route);
+window.addEventListener("resize", function () { if (chart && state.tab === "map") chart.resize(); });
+function themeChanged() { if (state.tab === "map") drawMap(); if (state.drink) drawDrinkMap(); if (state.grapesView) drawGrapeMap(); }
+window.addEventListener("resize", function () { if (dchart && state.drink) dchart.resize(); if (gchart && state.grapesView) gchart.resize(); });
+try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", themeChanged); } catch (e) {}
+new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+route();
+})();
+</script>
+
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }</script>
+</body>
+</html>
