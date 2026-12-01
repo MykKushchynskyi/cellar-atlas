@@ -241,6 +241,17 @@ var UI = {
   cStep: ["{d}: етап «{x}»", "{d}: the “{x}” step", "{d} : l’étape « {x} »"],
   cRegion: ["Регіон {x}: який напій і чим відомий?", "{x}: which drink, and what is it known for?", "{x} : quelle boisson, et pourquoi ?"],
   cHist: ["{d}: коротка історія", "{d}: a short history", "{d} : brève histoire"],
+  quizThis: ["Тест по цьому напою", "Quiz on this drink", "Quiz sur cette boisson"],
+  qTypeDesc: ["{d}: що таке «{x}»?", "{d}: what is “{x}”?", "{d} : qu’est-ce que « {x} » ?"],
+  qTypeName: ["{d}: який тип описано? «{x}»", "{d}: which type is this? “{x}”", "{d} : de quel type s’agit-il ? « {x} »"],
+  qStep: ["{d}: що відбувається на етапі «{x}»?", "{d}: what happens at the “{x}” stage?", "{d} : que se passe-t-il à l’étape « {x} » ?"],
+  qStepNext: ["{d}: який етап іде після «{x}»?", "{d}: which stage comes after “{x}”?", "{d} : quelle étape vient après « {x} » ?"],
+  qRegionDesc: ["{d}: чим відомий регіон {x}?", "{d}: what is {x} known for?", "{d} : pour quoi {x} est-il connu ?"],
+  qGem: ["{d}: який із цих будинків — недооцінений?", "{d}: which of these houses is underrated?", "{d} : laquelle de ces maisons est sous-estimée ?"],
+  qPop: ["{d}: який із цих будинків — найвідоміший?", "{d}: which of these houses is the famous one?", "{d} : laquelle de ces maisons est la plus connue ?"],
+  qAbv: ["Яка типова міцність: {d}?", "What is the typical ABV of {d}?", "Quel est le degré typique : {d} ?"],
+  qBase: ["З чого роблять: {d}?", "What is {d} made from?", "À partir de quoi fait-on : {d} ?"],
+  qHouseDesc: ["{d}: який будинок описано? «{x}»", "{d}: which house is this? “{x}”", "{d} : de quelle maison s’agit-il ? « {x} »"],
   grapes: ["Сорти винограду", "Grape varieties", "Cépages"],
   grapesSub: ["Чим відрізняються сорти: танін, кислотність, тіло, аромат і де вони найкращі.", "How varieties differ: tannin, acidity, body, aroma and where they shine.", "Ce qui distingue les cépages : tanins, acidité, corps, arômes et terroirs."],
   grapesBanner: ["17 сортів: смак, клімат і мапа, де вони ростуть", "17 varieties: taste, climate and a map of where they grow", "17 cépages : goût, climat et carte des terroirs"],
@@ -372,7 +383,7 @@ function renderDrink() {
     '<button type="button" class="back" id="back">‹ ' + u("back") + "</button>" +
     '<div class="hero" style="background:linear-gradient(160deg, color-mix(in srgb,' + d.color + ' 78%, #000), color-mix(in srgb,' + d.color + ' 42%, #000))"><div><p class="eyebrow" style="color:rgba(255,255,255,.75)">' + u("cat" + d.cat) + "</p><h1>" + esc(t(d.name)) + "</h1><p>" + esc(t(d.summary)) + "</p></div>" + glass(d, true) + "</div>" +
     '<div class="facts"><div class="fact"><span class="eyebrow">' + u("abv") + "</span><b>" + d.abv + '</b></div><div class="fact"><span class="eyebrow">' + u("base") + "</span><b>" + esc(t(d.base)) + "</b></div></div>" +
-    '<div class="jump"><div class="chips">' + [["s-reg", "regions"], ["s-hist", "history"], ["s-proc", "process"], ["s-types", "types"], ["s-houses", "housesT"]].map(function (x) { return '<button type="button" class="chip" data-jump="' + x[0] + '">' + u(x[1]) + "</button>"; }).join("") + "</div></div>" +
+    '<div class="jump"><div class="chips">' + [["s-reg", "regions"], ["s-hist", "history"], ["s-proc", "process"], ["s-types", "types"], ["s-houses", "housesT"]].map(function (x) { return '<button type="button" class="chip" data-jump="' + x[0] + '">' + u(x[1]) + "</button>"; }).join("") + '<button type="button" class="chip" data-quiz="' + d.id + '" style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent)">' + u("quiz") + "</button></div></div>" +
     regHtml +
     '<section class="block" id="s-hist"><h2>' + u("history") + '</h2><p class="prose">' + esc(t(d.history)) + "</p></section>" +
     '<section class="block" id="s-proc"><h2>' + u("process") + '</h2><ol class="steps">' + d.process.map(function (s, i) { return '<li><span class="num">' + (i + 1) + "</span><div><h3>" + esc(t(s.n)) + "</h3><p>" + esc(t(s.d)) + "</p></div></li>"; }).join("") + "</ol></section>" +
@@ -381,10 +392,11 @@ function renderDrink() {
     '<section class="block" id="s-houses"><h2>' + u("housesT") + "</h2>" +
       '<p class="eyebrow">' + u("popularP") + '</p><div class="list">' + pop.map(function (h) { return houseRow(h); }).join("") + "</div>" +
       '<p class="eyebrow" style="margin-top:6px">' + u("underratedP") + '</p><div class="list">' + gem.map(function (h) { return houseRow(h); }).join("") + "</div></section>" +
-    '<section class="block"><div class="row"><div class="hd"><h3>' + u("review") + '</h3><span class="year">' + m + "% " + u("mastered") + '</span></div><div class="bar"><i style="width:' + m + '%"></i></div></div><div class="btns"><button type="button" class="btn" id="toReview">' + u("drill") + "</button></div></section>";
+    '<section class="block"><div class="row"><div class="hd"><h3>' + u("review") + '</h3><span class="year">' + m + "% " + u("mastered") + '</span></div><div class="bar"><i style="width:' + m + '%"></i></div></div><div class="btns"><button type="button" class="btn ghost" id="toReview">' + u("drill") + '</button><button type="button" class="btn" id="toQuiz">' + u("quizThis") + "</button></div></section>";
   $("back").onclick = function () { if (history.length > 1) history.back(); else go("learn"); };
   $("toMap").onclick = function () { state.mapDrink = d.id; state.mapSel = null; go("map"); };
   $("toReview").onclick = function () { state.rDrink = d.id; state.rMode = "cards"; state.card = null; state.quiz = null; go("review"); };
+  $("toQuiz").onclick = function () { state.rDrink = d.id; state.rMode = "quiz"; state.card = null; state.quiz = null; go("review"); };
   setTimeout(drawDrinkMap, 0);
 }
 var dchart = null;
@@ -552,27 +564,47 @@ function grapeQuiz() {
   var ans = t(g.n);
   return { q: q, ans: ans, opts: shuffle(others.slice(0, 3).map(function (x) { return t(x.n); }).concat([ans])), picked: null, d: "grapes" };
 }
-function makeQuiz() {
-  if (G.length && (state.rDrink === "grapes" || (state.rDrink === "all" && Math.random() < 0.25))) return grapeQuiz();
-  var pool = state.rDrink === "all" ? D : [byId[state.rDrink]];
-  var d = pick(pool), kind = pick(["house", "region", "type", "year", "where"]), q, ans, opts;
-  var others = shuffle(D.filter(function (x) { return x.id !== d.id; }));
-  if (kind === "house") { var h = pick(d.houses); q = u("qHouse", { x: h.n }); ans = t(d.name); opts = others.slice(0, 3).map(function (x) { return t(x.name); }); }
-  else if (kind === "region") { var r = pick(d.regions); q = u("qRegion", { x: t(r.n) }); ans = t(d.name); opts = others.slice(0, 3).map(function (x) { return t(x.name); }); }
-  else if (kind === "type") {
-    var ty = pick(d.types), tn = t(ty.n);
-    q = u("qType", { x: tn }); ans = t(d.name);
-    opts = others.filter(function (x) { return !x.types.some(function (y) { return t(y.n) === tn; }); }).slice(0, 3).map(function (x) { return t(x.name); });
-  } else if (kind === "year") {
-    var dated = d.houses.filter(function (z) { return z.y; }); if (!dated.length) { d = D[0]; dated = d.houses; } var hy = pick(dated); q = u("qYear", { x: hy.n }); ans = hy.y;
-    var ys = []; D.forEach(function (x) { x.houses.forEach(function (z) { if (z.y && z.y !== hy.y && ys.indexOf(z.y) < 0) ys.push(z.y); }); });
-    opts = shuffle(ys).slice(0, 3);
-  } else {
-    var hw = pick(d.houses); q = u("qWhere", { x: hw.n }); ans = t(hw.r);
-    var rs = []; D.forEach(function (x) { x.houses.forEach(function (z) { var rr = t(z.r); if (rr !== ans && rs.indexOf(rr) < 0) rs.push(rr); }); });
-    opts = shuffle(rs).slice(0, 3);
+function uniq(a) { var o = []; a.forEach(function (x) { if (x && o.indexOf(x) < 0) o.push(x); }); return o; }
+/* Three wrong answers: first from the same drink, then from the rest of the catalogue. Null when there are not enough. */
+function wrong3(ans, local, global) {
+  var o = shuffle(uniq(local)).filter(function (x) { return x !== ans; }).slice(0, 3);
+  if (o.length < 3) shuffle(uniq(global)).forEach(function (x) { if (o.length < 3 && x !== ans && o.indexOf(x) < 0) o.push(x); });
+  return o.length === 3 ? o : null;
+}
+function allOf(fn) { var o = []; D.forEach(function (x) { o = o.concat(fn(x)); }); return o; }
+function drinkQuestion(d) {
+  var dn = t(d.name), kinds = shuffle(["typeDesc", "typeName", "step", "stepNext", "region", "where", "year", "gem", "pop", "abv", "base", "houseDesc"]);
+  for (var k = 0; k < kinds.length; k++) {
+    var kind = kinds[k], q = null, ans = null, opts = null;
+    if (kind === "typeDesc") { var ty = pick(d.types); q = u("qTypeDesc", { d: dn, x: t(ty.n) }); ans = t(ty.d); opts = wrong3(ans, d.types.map(function (x) { return t(x.d); }), allOf(function (x) { return x.types.map(function (y) { return t(y.d); }); })); }
+    else if (kind === "typeName") { var tn = pick(d.types); q = u("qTypeName", { d: dn, x: t(tn.d) }); ans = t(tn.n); opts = wrong3(ans, d.types.map(function (x) { return t(x.n); }), allOf(function (x) { return x.types.map(function (y) { return t(y.n); }); })); }
+    else if (kind === "step") { var st = pick(d.process); q = u("qStep", { d: dn, x: t(st.n) }); ans = t(st.d); opts = wrong3(ans, d.process.map(function (x) { return t(x.d); }), allOf(function (x) { return x.process.map(function (y) { return t(y.d); }); })); }
+    else if (kind === "stepNext") { if (d.process.length < 4) continue; var i = Math.floor(Math.random() * (d.process.length - 1)); q = u("qStepNext", { d: dn, x: t(d.process[i].n) }); ans = t(d.process[i + 1].n); opts = wrong3(ans, d.process.filter(function (x, j) { return j !== i; }).map(function (x) { return t(x.n); }), []); }
+    else if (kind === "region") { var r = pick(d.regions); q = u("qRegionDesc", { d: dn, x: t(r.n) }); ans = t(r.d); opts = wrong3(ans, d.regions.map(function (x) { return t(x.d); }), allOf(function (x) { return x.regions.map(function (y) { return t(y.d); }); })); }
+    else if (kind === "where") { var hw = pick(d.houses); q = u("qWhere", { x: hw.n }); ans = t(hw.r); opts = wrong3(ans, d.houses.map(function (x) { return t(x.r); }).concat(d.regions.map(function (x) { return t(x.n); })), allOf(function (x) { return x.houses.map(function (y) { return t(y.r); }); })); }
+    else if (kind === "year") { var dated = d.houses.filter(function (z) { return z.y; }); if (!dated.length) continue; var hy = pick(dated); q = u("qYear", { x: hy.n }); ans = hy.y; opts = wrong3(ans, dated.map(function (x) { return x.y; }), allOf(function (x) { return x.houses.map(function (y) { return y.y; }); })); }
+    else if (kind === "gem") { var gems = d.houses.filter(function (h) { return !h.p; }); if (!gems.length) continue; var g1 = pick(gems); q = u("qGem", { d: dn }); ans = g1.n; opts = wrong3(ans, d.houses.filter(function (h) { return h.p; }).map(function (h) { return h.n; }), []); }
+    else if (kind === "pop") { var pops = d.houses.filter(function (h) { return h.p; }); if (!pops.length) continue; var p1 = pick(pops); q = u("qPop", { d: dn }); ans = p1.n; opts = wrong3(ans, d.houses.filter(function (h) { return !h.p; }).map(function (h) { return h.n; }), []); }
+    else if (kind === "abv") { q = u("qAbv", { d: dn }); ans = d.abv; opts = wrong3(ans, [], D.map(function (x) { return x.abv; })); }
+    else if (kind === "base") { q = u("qBase", { d: dn }); ans = t(d.base); opts = wrong3(ans, [], D.map(function (x) { return t(x.base); })); }
+    else if (kind === "houseDesc") { var hd = pick(d.houses); q = u("qHouseDesc", { d: dn, x: t(hd.d) }); ans = hd.n; opts = wrong3(ans, d.houses.map(function (x) { return x.n; }), []); }
+    if (q && opts) return { q: q, ans: ans, opts: shuffle(opts.concat([ans])), picked: null, d: d.id };
   }
-  return { q: q, ans: ans, opts: shuffle(opts.concat([ans])), picked: null, d: d.id };
+  return null;
+}
+function crossQuestion() {
+  var d = pick(D), kind = pick(["house", "region", "type"]), q, ans = t(d.name), opts;
+  var others = shuffle(D.filter(function (x) { return x.id !== d.id; }));
+  if (kind === "house") { q = u("qHouse", { x: pick(d.houses).n }); opts = others; }
+  else if (kind === "region") { q = u("qRegion", { x: t(pick(d.regions).n) }); opts = others; }
+  else { var tn = t(pick(d.types).n); q = u("qType", { x: tn }); opts = others.filter(function (x) { return !x.types.some(function (y) { return t(y.n) === tn; }); }); }
+  return { q: q, ans: ans, opts: shuffle(opts.slice(0, 3).map(function (x) { return t(x.name); }).concat([ans])), picked: null, d: d.id };
+}
+function makeQuiz() {
+  if (G.length && (state.rDrink === "grapes" || (state.rDrink === "all" && Math.random() < 0.15))) return grapeQuiz();
+  if (state.rDrink === "all" && Math.random() < 0.35) return crossQuestion();
+  var d = state.rDrink === "all" ? pick(D) : byId[state.rDrink];
+  return drinkQuestion(d) || crossQuestion();
 }
 function renderReview() {
   var c = deck(), counts = [0, 0, 0];
@@ -637,6 +669,7 @@ document.addEventListener("click", function (e) {
   if (ds.gf) { state.gf = ds.gf; state.grapeSel = null; renderGrapes(); return; }
   if (ds.grape !== undefined) { state.grapeSel = ds.grape || null; renderGrapes(); var gm = $("gmap"); if (gm && ds.grape) gm.scrollIntoView({ block: "center" }); return; }
   if (ds.cat) { state.cat = ds.cat; renderLearn(); return; }
+  if (ds.quiz) { state.rDrink = ds.quiz; state.rMode = "quiz"; state.card = null; state.quiz = null; go("review"); return; }
   if (ds.jump) { var s = $(ds.jump); if (s) s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); return; }
   if (ds.md) { state.mapDrink = ds.md; state.mapSel = null; renderMap(); return; }
   if (ds.hf) { state.hFilter = ds.hf; renderHouses(); return; }
